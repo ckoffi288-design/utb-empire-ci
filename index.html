@@ -2,49 +2,67 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>UTB EMPIRE CI - Cédric</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>UTB EMPIRE CI - Conduis ton Gbaka !</title>
 <style>
-body{background:#111;color:white;font-family:Arial;text-align:center;padding:20px}
-h1{color:#FFD700}
-#money{font-size:40px;color:#00FF88;margin:20px}
-button{background:#FFD700;color:black;border:none;padding:18px;font-size:20px;font-weight:bold;border-radius:15px;margin:10px;cursor:pointer;width:90%;max-width:400px}
-.card{background:#222;padding:15px;border-radius:15px;margin:15px auto;max-width:400px}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{background:#111;font-family:Arial,sans-serif;color:white;text-align:center;overflow:hidden}
+#top{background:#FFD700;color:#111;padding:8px;font-weight:bold}
+#top span{margin:0 8px}
+#game{position:relative;width:100%;max-width:420px;height:520px;margin:0 auto;background:#333;overflow:hidden;border-left:4px solid #FFD700;border-right:4px solid #FFD700}
+.road-line{position:absolute;width:8px;height:60px;background:white;opacity:.7;left:50%;transform:translateX(-50%)}
+#player{position:absolute;width:60px;height:100px;background:#FFD700;border:3px solid black;border-radius:12px;text-align:center;font-size:38px;line-height:1.2;z-index:10;box-shadow:0 0 15px yellow}
+#player small{display:block;font-size:11px;font-weight:bold;color:black;background:white;border-radius:5px}
+.car{position:absolute;width:60px;height:100px;background:#e74c3c;border:3px solid black;border-radius:12px;text-align:center;font-size:38px;z-index:5}
+.pass{position:absolute;width:45px;height:45px;background:#2ecc71;border:3px solid white;border-radius:50%;text-align:center;font-size:26px;z-index:6}
+#controls{display:flex;justify-content:center;gap:15px;margin-top:10px}
+.btn{width:75px;height:75px;background:#FFD700;border-radius:50%;font-size:35px;border:3px solid white;color:black;display:flex;align-items:center;justify-content:center;user-select:none;touch-action:none}
+.btn:active{background:white}
+#startBtn{background:#2ecc71;color:white;border:none;padding:15px 30px;font-size:20px;font-weight:bold;border-radius:15px;margin-top:10px}
+#msg{position:absolute;top:40%;left:0;right:0;background:rgba(0,0,0,.85);padding:20px;z-index:20;font-size:20px}
 </style>
 </head>
 <body>
-<h1>👑 UTB EMPIRE CI 👑</h1>
-<p>De Gbaka à Abidjan jusqu'au G8 VIP !<br>Jeu de Cédric</p>
-<div id="money">0 FCFA</div>
-<p id="level">NIVEAU 1 : Gbaka 🚐</p>
-<button onclick="cliquer()">🚐 FAIRE UN VOYAGE +100 FCFA</button>
-<div class="card">
-<h3>🛒 BOUTIQUE</h3>
-<button onclick="acheter('Gbaka',500)">Acheter Gbaka - 500 FCFA</button>
-<button onclick="acheter('Taxi',2000)">Acheter Taxi - 2.000 FCFA</button>
-<button onclick="acheter('Bus UTB',10000)">Acheter Bus UTB - 10.000 FCFA</button>
-<button onclick="acheter('G8 VIP',50000)">Acheter G8 VIP 👑 - 50.000 FCFA</button>
-<p id="shop">Tu as : 0 véhicule</p>
+<div id="top">💰 <span id="money">0 FCFA</span> | 👥 <span id="passCount">0</span> | 🏆 <span id="score">0</span></div>
+<div id="game">
+<div id="player" style="left:150px;top:400px">🚐<small>GBAKA</small></div>
+<div id="msg">👑 UTB EMPIRE CI 👑<br><br>🚐 Conduis ton Gbaka à Abidjan !<br>Évite les voitures rouges 🚗<br>Ramasse les passagers 🟢<br><br><button id="startBtn" onclick="startGame()">▶️ JOUER</button></div>
 </div>
-<p>© 2026 Cédric - Tous droits réservés</p>
+<div id="controls">
+<div class="btn" ontouchstart="moveLeft()" onmousedown="moveLeft()">⬅️</div>
+<div class="btn" ontouchstart="moveUp()" onmousedown="moveUp()">⬆️</div>
+<div class="btn" ontouchstart="moveDown()" onmousedown="moveDown()">⬇️</div>
+<div class="btn" ontouchstart="moveRight()" onmousedown="moveRight()">➡️</div>
+</div>
+<p style="margin-top:8px;font-size:13px;color:#aaa">Jeu de Cédric - UTB EMPIRE CI - Yopougon ➡️ Plateau</p>
 <script>
-let argent=0, vehicules=0, gain=100;
-function cliquer(){argent+=gain; maj();}
-function acheter(type,prix){
- if(argent>=prix){argent-=prix; vehicules++; gain+=100; alert("Bravo ! Tu as acheté : "+type); maj();}
- else{alert("Pas assez d'argent ! Continue à rouler !");}
+let player=document.getElementById('player'), game=document.getElementById('game'), msg=document.getElementById('msg');
+let px=150, py=400, money=0, passCount=0, score=0, playing=false, speed=4, interval;
+function moveLeft(){px=Math.max(5,px-30); player.style.left=px+'px'}
+function moveRight(){px=Math.min(350,px+30); player.style.left=px+'px'}
+function moveUp(){py=Math.max(10,py-30); player.style.top=py+'px'}
+function moveDown(){py=Math.min(400,py+30); player.style.top=py+'px'}
+function startGame(){playing=true; money=0; passCount=0; score=0; speed=4; msg.style.display='none'; document.querySelectorAll('.car,.pass,.road-line').forEach(e=>e.remove()); clearInterval(interval); interval=setInterval(update,50);}
+function createCar(){let c=document.createElement('div'); c.className='car'; c.innerHTML='🚗'; let lanes=[10,90,170,250,330]; c.style.left=lanes[Math.floor(Math.random()*5)]+'px'; c.style.top='-110px'; game.appendChild(c);}
+function createPass(){let p=document.createElement('div'); p.className='pass'; p.innerHTML='🧑'; let lanes=[10,90,170,250,330]; p.style.left=lanes[Math.floor(Math.random()*5)]+'px'; p.style.top='-50px'; game.appendChild(p);}
+let tick=0;
+function update(){
+if(!playing) return; tick++; score++; if(tick%30==0) createCar(); if(tick%45==0) createPass(); if(tick%500==0) speed+=0.5;
+document.getElementById('score').innerText=score;
+document.querySelectorAll('.car').forEach(car=>{
+let y=parseInt(car.style.top)+speed+3; car.style.top=y+'px';
+let cx=parseInt(car.style.left), cy=y;
+if(cx<px+55 && cx+60>px && cy<py+95 && cy+100>py){ gameOver(); }
+if(y>540) car.remove();
+});
+document.querySelectorAll('.pass').forEach(p=>{
+let y=parseInt(p.style.top)+speed; p.style.top=y+'px';
+let cx=parseInt(p.style.left), cy=y;
+if(cx<px+55 && cx+45>px && cy<py+95 && cy+45>py){ money+=100; passCount++; document.getElementById('money').innerText=money+' FCFA'; document.getElementById('passCount').innerText=passCount; p.remove(); }
+if(y>540) p.remove();
+});
 }
-function maj(){
- document.getElementById("money").innerText=argent.toLocaleString()+" FCFA";
- document.getElementById("shop").innerText="Tu as : "+vehicules+" véhicule(s) - Gain : "+gain+" FCFA";
- let lvl="NIVEAU 1 : Gbaka 🚐";
- if(argent>=50000) lvl="NIVEAU 5 : G8 VIP 👑 BOSS D'ABIDJAN !";
- else if(argent>=10000) lvl="NIVEAU 4 : Bus UTB 🚌";
- else if(argent>=2000) lvl="NIVEAU 3 : Taxi 🚕";
- else if(argent>=500) lvl="NIVEAU 2 : Gbaka Pro 🚐";
- document.getElementById("level").innerText=lvl;
-}
-maj();
+function gameOver(){playing=false; clearInterval(interval); msg.style.display='block'; msg.innerHTML='💥 ACCIDENT !<br><br>Tu as transporté '+passCount+' passagers<br>Tu as gagné '+money+' FCFA<br>Score : '+score+'<br><br><button id="startBtn" onclick="startGame()">🔄 REJOUER</button><br><br>Partage ton score à tes amis !';}
 </script>
 </body>
 </html>
